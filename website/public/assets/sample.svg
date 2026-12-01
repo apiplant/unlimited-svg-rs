@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <g id="background">
+    <path fill="#ffffff" d="M0 0H1024V1024H0Z"/>
+  </g>
+  <g id="outer-field">
+    <circle cx="512" cy="512" r="405" fill="#eff4f0"/>
+  </g>
+  <g id="circular-frame">
+    <circle cx="512" cy="512" r="302" fill="#1c2b46"/>
+  </g>
+  <g id="inner-field">
+    <circle cx="512" cy="512" r="280" fill="#5299d3"/>
+  </g>
+  <g id="side-fins">
+    <path d="M425 572 322 702 427 674Z" fill="#e56559" stroke="#ffffff" stroke-linejoin="round" stroke-width="1"/>
+    <path d="M599 572 702 702 597 674Z" fill="#e56559" stroke="#ffffff" stroke-linejoin="round" stroke-width="1"/>
+  </g>
+  <g id="central-fin">
+    <path d="M512 682 597 788H427Z" fill="#e56559" stroke="#ffffff" stroke-linejoin="round" stroke-width="1"/>
+  </g>
+  <g id="capsule-outline">
+    <path fill="#1c2b46" d="M512 246C561 246 602 287 602 336V618C602 667 561 708 512 708 463 708 422 667 422 618V336C422 287 463 246 512 246Z"/>
+  </g>
+  <g id="capsule-shell">
+    <path fill="#f8b940" d="M512 314C548 314 578 344 578 380V618C578 654 548 684 512 684 476 684 446 654 446 618V380C446 344 476 314 512 314Z"/>
+  </g>
+  <g id="circular-inset">
+    <circle cx="512" cy="384" r="38" fill="#1c2b46"/>
+    <circle cx="512" cy="384" r="23" fill="#e56559"/>
+  </g>
+</svg>

@@ -1,0 +1,4 @@
+[env]
+# cudarc 0.19.10 recognizes CUDA versions through 13.4. The installed 13.5
+# toolkit is backward-compatible with this API selection.
+CUDARC_CUDA_VERSION = { value = "13040", force = false }

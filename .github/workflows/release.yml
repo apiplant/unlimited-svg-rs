@@ -1,0 +1,115 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  binaries:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            features: ""
+            suffix: linux-x86_64
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            features: ""
+            suffix: linux-aarch64
+          - target: aarch64-apple-darwin
+            os: macos-15
+            features: metal
+            suffix: macos-aarch64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release-${{ matrix.target }}
+      - name: Build
+        shell: bash
+        run: |
+          if [ -n "${{ matrix.features }}" ]; then
+            cargo build --release --locked --target "${{ matrix.target }}" --features "${{ matrix.features }}" --bin unlimited-svg
+          else
+            cargo build --release --locked --target "${{ matrix.target }}" --bin unlimited-svg
+          fi
+      - name: Package
+        shell: bash
+        run: |
+          name="unlimited-svg-rs-${GITHUB_REF_NAME}-${{ matrix.suffix }}"
+          mkdir "$name"
+          cp "target/${{ matrix.target }}/release/unlimited-svg" "$name/"
+          cp README.md LICENSE "$name/"
+          tar czf "$name.tar.gz" "$name"
+          sha256sum "$name.tar.gz" > "$name.tar.gz.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: binary-${{ matrix.suffix }}
+          path: |
+            unlimited-svg-rs-*.tar.gz
+            unlimited-svg-rs-*.tar.gz.sha256
+          if-no-files-found: error
+
+  cuda:
+    runs-on: ubuntu-24.04
+    container: nvidia/cuda:12.1.1-devel-ubuntu22.04
+    steps:
+      - name: Install build tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends curl build-essential pkg-config ca-certificates git
+      - uses: actions/checkout@v4
+      - name: Install Rust
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release-x86_64-cuda
+      - name: Build and package
+        env:
+          CUDA_COMPUTE_CAP: "75"
+        run: |
+          cargo build --release --locked --features cuda --bin unlimited-svg
+          name="unlimited-svg-rs-cuda-${GITHUB_REF_NAME}-linux-x86_64"
+          mkdir "$name"
+          cp target/release/unlimited-svg README.md LICENSE "$name/"
+          tar czf "$name.tar.gz" "$name"
+          sha256sum "$name.tar.gz" > "$name.tar.gz.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: binary-linux-x86_64-cuda
+          path: |
+            unlimited-svg-rs-cuda-*.tar.gz
+            unlimited-svg-rs-cuda-*.tar.gz.sha256
+          if-no-files-found: error
+
+  release:
+    needs: [binaries, cuda]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: binary-*
+          merge-multiple: true
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --generate-notes

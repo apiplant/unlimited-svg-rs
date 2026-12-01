@@ -1,0 +1,12 @@
+/target/
+/weights/
+/output.svg
+/output.txt
+/website/node_modules/
+/website/dist/
+/parity-reference.txt
+/parity-rust.txt
+/__pycache__/
+*.pyc
+/ui/node_modules/
+/.wrangler/

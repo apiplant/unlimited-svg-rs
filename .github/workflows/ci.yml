@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            features: ""
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            features: ""
+          - target: aarch64-apple-darwin
+            os: macos-15
+            features: metal
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - name: Format
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        run: cargo fmt --all -- --check
+      - name: Test CPU and server
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        run: cargo test --locked --all-targets
+      - name: Check portable feature set
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        run: cargo check --locked --no-default-features --all-targets
+      - name: Check platform target
+        if: matrix.target != 'x86_64-unknown-linux-gnu'
+        shell: bash
+        run: |
+          if [ -n "${{ matrix.features }}" ]; then
+            cargo check --locked --target "${{ matrix.target }}" --features "${{ matrix.features }}"
+          else
+            cargo check --locked --target "${{ matrix.target }}"
+          fi
+
+  website:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build

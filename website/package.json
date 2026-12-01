@@ -1,0 +1,25 @@
+{
+  "name": "unlimited-svg-rs-website",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@10.28.2",
+  "description": "Static marketing and documentation site for Unlimited-SVG-RS.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "check": "tsc --noEmit",
+    "deploy": "wrangler pages deploy dist --project-name unlimited-svg-rs-website"
+  },
+  "dependencies": {
+    "@solidjs/web": "2.0.4",
+    "solid-js": "2.0.4"
+  },
+  "devDependencies": {
+    "@solidjs/vite-plugin": "3.0.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "wrangler": "4.118.0"
+  }
+}

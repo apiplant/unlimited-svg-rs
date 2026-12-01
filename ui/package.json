@@ -1,0 +1,10 @@
+{
+  "name": "unlimited-svg-rs-ui",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@10.28.2",
+  "scripts": {"dev": "vite --host 127.0.0.1 --port 5276", "build": "tsc --noEmit && vite build", "check": "tsc --noEmit", "preview": "vite preview --host 127.0.0.1 --port 5276"},
+  "dependencies": {"@solidjs/web": "2.0.4", "solid-js": "2.0.4"},
+  "devDependencies": {"@solidjs/vite-plugin": "3.0.1", "typescript": "7.0.2", "vite": "8.4.0"}
+}
