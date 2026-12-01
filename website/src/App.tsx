@@ -54,13 +54,16 @@ export default function App() {
         <div><p class="eyebrow">GET STARTED</p><h2>Run it where<br /><span>your images live.</span></h2><p class="section-copy">The first run downloads the official checkpoint into your user cache. Later runs reuse it.</p><a class="text-link" href="/docs/#install">Installation and device setup <b>→</b></a></div>
         <div class="terminal">
           <div class="terminal-head"><span class="window-dots"><i /><i /><i /></span><span>TERMINAL</span><span class="terminal-tag">BASH</span></div>
-          <pre><code><span class="comment"># Convert a local image</span>
-cargo run --release --features cuda -- \
-  image.png --output image.svg
+          <pre><code><span class="comment"># Install with Homebrew</span>
+brew tap apiplant/tap
+brew install apiplant/tap/unlimited-svg-rs
 
-<span class="comment"># Start the local HTTP API and app</span>
-cargo run --release --features cuda -- \
-  serve --host 127.0.0.1 --port 8000</code></pre>
+<span class="comment"># After adding the apt or pacman repository</span>
+sudo apt install unlimited-svg-rs
+sudo pacman -Sy unlimited-svg-rs
+
+<span class="comment"># Convert an image</span>
+unlimited-svg image.png --output image.svg</code></pre>
           <div class="terminal-foot"><span><i /> READY</span><a href="/docs/#server">Server docs ↗</a></div>
         </div>
       </div></section>

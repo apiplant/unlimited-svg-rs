@@ -21,8 +21,22 @@ function Docs() {
     <article class="docs-content">
       <p class="eyebrow">UNLIMITED-SVG-RS DOCS</p><h1>Run image-to-SVG inference in Rust.</h1><p class="docs-lead">A Candle implementation of Baidu Unlimited-SVG with a command-line interface, a local ntex API, and a Rust library.</p>
       <section id="overview" class="docs-block"><h2>Overview</h2><p>The Rust port loads the official Hugging Face checkpoint and performs image preprocessing, visual encoding, and greedy SVG generation with Candle. GPU inference uses CUDA or Metal; CPU is available for portable builds.</p><ul><li>Upstream BF16 checkpoint, about 6.7 GB.</li><li>Default square vision canvas: 2048 pixels.</li><li>CLI, library, and local HTTP API.</li><li>Generated SVG and the full raw model output are both available.</li></ul></section>
-      <section id="install" class="docs-block"><h2>Install and run</h2><p>CUDA is recommended for practical inference. With CUDA support compiled in, auto selection uses CUDA when available; pass an image path to convert it.</p><pre><code>cargo run --release --features cuda -- \
-  image.png --output image.svg</code></pre><p>For a CPU build, omit <code>--features cuda</code> and use <code>--device cpu</code>. On Apple Silicon, compile with <code>--features metal</code> and pass <code>--device metal</code>.</p><p>The CLI writes the SVG to the selected output and the full decoded text to a sibling .txt file.</p></section>
+      <section id="install" class="docs-block">
+        <h2>Install and run</h2>
+        <p>Install the prebuilt CLI with a package manager. On macOS or Linux, use Homebrew:</p>
+        <pre><code>brew tap apiplant/tap
+brew install apiplant/tap/unlimited-svg-rs</code></pre>
+        <p>On Debian or Ubuntu, configure the signed apt repository once, then install:</p>
+        <pre><code>sudo apt update
+sudo apt install unlimited-svg-rs</code></pre>
+        <p>On Arch, add the signed apiplant pacman repository once, then install:</p>
+        <pre><code>sudo pacman -Sy unlimited-svg-rs</code></pre>
+        <p>The repository setup commands are in the <a href="https://github.com/apiplant/unlimited-svg-rs/blob/main/packaging/README.md">packaging guide</a>. For NVIDIA GPUs, Debian and Ubuntu can install <code>unlimited-svg-rs-cuda</code> after configuring NVIDIA's CUDA 12.1 apt repository. Other Linux x86_64 users can download the separate <a href="https://github.com/apiplant/unlimited-svg-rs/releases">CUDA release archive</a>. That build selects CUDA automatically when available.</p>
+        <p>Convert an image or start the local app:</p>
+        <pre><code>unlimited-svg image.png --output image.svg
+unlimited-svg serve --host 127.0.0.1 --port 8000</code></pre>
+        <p>The CLI writes the SVG to the selected output and the full decoded text to a sibling .txt file.</p>
+      </section>
       <section id="cache" class="docs-block"><h2>Model files and cache</h2><p>On first use, the CLI downloads the pinned official snapshot into the per-user cache. Later runs reuse it. Set <code>UNLIMITED_SVG_OFFLINE=1</code> to prevent network access.</p><pre><code>$XDG_CACHE_HOME/unlimited-svg-rs/baidu/Unlimited-SVG/&lt;revision&gt;
 ~/.cache/unlimited-svg-rs/baidu/Unlimited-SVG/&lt;revision&gt;</code></pre><p>To load an existing Hugging Face snapshot, pass <code>--model-dir /path/to/snapshot</code> or set <code>UNLIMITED_SVG_MODEL</code>. The downloader uses temporary files and only promotes completed downloads.</p></section>
       <section id="cli" class="docs-block"><h2>CLI reference</h2><p>Use the top-level flags before the optional serve subcommand:</p><pre><code>unlimited-svg [OPTIONS] [IMAGE] [COMMAND]
@@ -33,8 +47,7 @@ function Docs() {
 --max-new-tokens &lt;N&gt;    Generation limit (default: 30000)
 --image-side &lt;N&gt;        Square canvas (default: 2048)
 --device &lt;DEVICE&gt;       auto, cpu, cuda, or metal</code></pre><p>Smaller canvas sizes must be multiples of 64 between 256 and 2048. They reduce vision-token count and change the resolution seen by the model.</p></section>
-      <section id="server" class="docs-block"><h2>HTTP server and app</h2><p>The default server build starts a local Solid UI at <code>/</code>, along with the inference API. The model loads once; inference requests are serialized and a small bounded queue absorbs requests.</p><pre><code>cargo run --release --features cuda -- \
-  serve --host 127.0.0.1 --port 8000</code></pre><p>Open <code>http://127.0.0.1:8000/</code> to use the app. The API accepts image bytes up to 32 MiB:</p><pre><code>GET  /health
+      <section id="server" class="docs-block"><h2>HTTP server and app</h2><p>The packaged CLI starts a local Solid UI at <code>/</code>, along with the inference API. The model loads once; inference requests are serialized and a small bounded queue absorbs requests.</p><pre><code>unlimited-svg serve --host 127.0.0.1 --port 8000</code></pre><p>Open <code>http://127.0.0.1:8000/</code> to use the app. The API accepts image bytes up to 32 MiB:</p><pre><code>GET  /health
 POST /v1/svg
 Content-Type: image/png</code></pre><p>A successful JSON response includes <code>svg</code> when generation completed, the full <code>raw</code> text, and <code>tokens_generated</code>. If the model stops before completing an SVG, <code>svg</code> is null. A full queue returns HTTP 429.</p><pre><code>curl -X POST http://127.0.0.1:8000/v1/svg \
   -H 'Content-Type: image/png' --data-binary @image.png</code></pre></section>

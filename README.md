@@ -6,16 +6,58 @@ The upstream BF16 checkpoint is about 6.7 GB. CUDA is recommended for practical 
 
 ## Install and run
 
-The CLI downloads the official checkpoint on first use and reuses it on later runs. No separate Python or Hugging Face CLI installation is required:
+Install a prebuilt package for your operating system. Full setup and direct
+download options are in the [packaging guide](packaging/README.md).
+
+### Homebrew
+
+```sh
+brew tap apiplant/tap
+brew install apiplant/tap/unlimited-svg-rs
+```
+
+### Debian and Ubuntu
+
+Add the signed apiplant repository once, then install the CPU package:
+
+```sh
+curl -sSfL https://apt.apiplant.com/apiplant-archive-keyring.gpg | sudo tee /usr/share/keyrings/apiplant.gpg > /dev/null
+echo "deb [signed-by=/usr/share/keyrings/apiplant.gpg] https://apt.apiplant.com stable main" | sudo tee /etc/apt/sources.list.d/apiplant.list > /dev/null
+sudo apt update && sudo apt install unlimited-svg-rs
+```
+
+The CUDA-enabled package is `unlimited-svg-rs-cuda`; it needs the NVIDIA
+driver and CUDA 12.1 runtime packages from NVIDIA's apt repository.
+
+### Arch Linux
+
+Add the signed `apiplant` repository using the [packaging guide](packaging/README.md), then install:
+
+```sh
+sudo pacman -Sy unlimited-svg-rs
+```
+
+The CLI downloads the official checkpoint on first use and reuses it on later
+runs. To convert an image or start the local app after installation:
+
+```sh
+unlimited-svg input.png --output output.svg
+unlimited-svg serve --host 127.0.0.1 --port 8000
+```
+
+The CUDA-enabled Linux x86_64 release is also available on the [GitHub
+releases](https://github.com/apiplant/unlimited-svg-rs/releases) page. It
+includes the CUDA 12.1 runtime requirement. Device selection defaults to auto:
+CUDA when compiled and available, then Metal when compiled, then CPU. Weights
+default to BF16.
+
+## Build from source
+
+The source build is useful for contributors and systems outside the package
+matrix. CUDA is optional at compile time; on Apple Silicon, use Metal:
 
 ```sh
 cargo run --release --features cuda -- input.png --output output.svg
-```
-
-For CPU-only builds, omit --features cuda. On Apple Silicon, compile with --features metal. Device selection defaults to auto: CUDA when compiled and available, then Metal when compiled, then CPU. You can still force a device with --device. Weights default to BF16:
-
-```sh
-cargo run --release -- input.png --output output.svg
 cargo run --release --features metal -- --device metal input.png
 ```
 
@@ -25,7 +67,7 @@ The downloader writes each file to a temporary `.part` file, checks the response
 
 ```sh
 hf download baidu/Unlimited-SVG --local-dir weights
-cargo run --release -- --model-dir weights input.png --output output.svg
+unlimited-svg --model-dir weights input.png --output output.svg
 ```
 
 The command saves the full generated text beside the requested SVG as `output.txt`. If generation ends before a complete `<svg>...</svg>` element, the raw text is kept and the CLI returns an error.
@@ -55,7 +97,7 @@ The default 2048 canvas follows the model card's `base_size=2048`, `image_size=2
 The optional-by-feature ntex server is included in default builds. It loads the checkpoint once and runs one forward pass at a time; up to four requests wait by default, after which the server returns `429` with `Retry-After: 1`. It also serves the minimal Solid 2 app at `/`. The compiled UI bundle lives in `ui/dist`; rebuild it with `cd ui && pnpm install --frozen-lockfile && pnpm build` after changing the UI source.
 
 ```sh
-cargo run --release --features cuda -- serve --host 127.0.0.1 --port 8000
+unlimited-svg serve --host 127.0.0.1 --port 8000
 curl -sS http://127.0.0.1:8000/health
 curl -sS -X POST http://127.0.0.1:8000/v1/svg \
   -H 'Content-Type: image/png' --data-binary @input.png

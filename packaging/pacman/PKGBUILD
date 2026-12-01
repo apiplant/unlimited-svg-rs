@@ -1,0 +1,29 @@
+# Maintainer: apiplant <releases@apiplant.com>
+#
+# Built by the release workflow, which fills in the version and checksum and
+# publishes the resulting package to apiplant.github.io/pacman. It is not an
+# AUR manifest: the package is named `unlimited-svg-rs` rather than `unlimited-svg-rs-bin`
+# and carries no `provides`/`conflicts` pair.
+pkgname=unlimited-svg-rs
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc="Rust (candle) inference for Baidu Unlimited-SVG checkpoints"
+arch=('x86_64')
+url="https://github.com/apiplant/unlimited-svg-rs"
+license=('MIT')
+depends=()
+# The release archive holding the binary and the README. The workflow
+# builds the package before the release exists and drops the archive next to
+# this file, which makepkg picks up instead of downloading; the URL is what
+# makes the PKGBUILD work on its own once the release is published.
+source=("$pkgname-$pkgver-x86_64.tar.gz::$url/releases/download/v$pkgver/unlimited-svg-rs-v$pkgver-x86_64-unknown-linux-gnu.tar.gz")
+sha256sums=('@SHA_LINUX_X86_64@')
+# The release profile already strips symbols, and makepkg's strip pass on an
+# LTO'd binary buys nothing.
+options=('!strip' '!debug')
+
+package() {
+  local src="$srcdir/unlimited-svg-rs-v$pkgver-x86_64-unknown-linux-gnu"
+  install -Dm755 "$src/unlimited-svg" "$pkgdir/usr/bin/unlimited-svg"
+  install -Dm644 "$src/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

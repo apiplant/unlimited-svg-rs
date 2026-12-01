@@ -1,0 +1,20 @@
+Package: unlimited-svg-rs-cuda
+Version: @VERSION@
+Section: utils
+Priority: optional
+Architecture: @ARCH@
+Depends: libcuda1, cuda-libraries-12-1
+Conflicts: unlimited-svg-rs
+Replaces: unlimited-svg-rs
+Provides: unlimited-svg-rs
+Maintainer: apiplant <releases@apiplant.com>
+Installed-Size: @INSTALLED_SIZE@
+Homepage: https://github.com/apiplant/unlimited-svg-rs
+Description: Candle inference for Baidu Unlimited-SVG (CUDA build)
+ The unlimited-svg command runs Baidu's Unlimited-SVG model locally via
+ Candle and downloads the model checkpoint from Hugging Face on first use.
+ This build needs an NVIDIA GPU, an NVIDIA driver, and CUDA 12.1 runtime
+ libraries (see
+ https://github.com/apiplant/unlimited-svg-rs/blob/main/packaging/README.md).
+ libcuda1 provides the driver-side runtime; cuda-libraries-12-1 provides
+ the CUDA toolkit libraries linked into this build.

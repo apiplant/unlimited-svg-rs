@@ -1,0 +1,11 @@
+Package: unlimited-svg-rs
+Version: @VERSION@
+Section: utils
+Priority: optional
+Architecture: @ARCH@
+Maintainer: apiplant <releases@apiplant.com>
+Installed-Size: @INSTALLED_SIZE@
+Homepage: https://github.com/apiplant/unlimited-svg-rs
+Description: Candle inference for Baidu Unlimited-SVG
+ The unlimited-svg command runs Baidu's Unlimited-SVG model locally via
+ Candle and downloads the model checkpoint from Hugging Face on first use.
