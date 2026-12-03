@@ -6,8 +6,8 @@ The upstream BF16 checkpoint is about 6.7 GB. CUDA is recommended for practical 
 
 ## Install and run
 
-Install a prebuilt package for your operating system. Full setup and direct
-download options are in the [packaging guide](packaging/README.md).
+Install the CPU build with Homebrew, apt, or pacman. The model checkpoint is
+downloaded on first use and cached in your user directory.
 
 ### Homebrew
 
@@ -18,12 +18,13 @@ brew install apiplant/tap/unlimited-svg-rs
 
 ### Debian and Ubuntu
 
-Add the signed apiplant repository once, then install the CPU package:
+Add the signed ApiPlant apt repository once, then install the CPU package:
 
 ```sh
-curl -sSfL https://apt.apiplant.com/apiplant-archive-keyring.gpg | sudo tee /usr/share/keyrings/apiplant.gpg > /dev/null
-echo "deb [signed-by=/usr/share/keyrings/apiplant.gpg] https://apt.apiplant.com stable main" | sudo tee /etc/apt/sources.list.d/apiplant.list > /dev/null
-sudo apt update && sudo apt install unlimited-svg-rs
+curl -fsSL https://apt.apiplant.com/apiplant-archive-keyring.gpg | sudo tee /usr/share/keyrings/apiplant.gpg >/dev/null
+echo 'deb [signed-by=/usr/share/keyrings/apiplant.gpg] https://apt.apiplant.com stable main' | sudo tee /etc/apt/sources.list.d/apiplant.list >/dev/null
+sudo apt update
+sudo apt install unlimited-svg-rs
 ```
 
 The CUDA-enabled package is `unlimited-svg-rs-cuda`; it needs the NVIDIA
@@ -31,11 +32,20 @@ driver and CUDA 12.1 runtime packages from NVIDIA's apt repository.
 
 ### Arch Linux
 
-Add the signed `apiplant` repository using the [packaging guide](packaging/README.md), then install:
+Add the signed ApiPlant pacman repository once, then install:
 
 ```sh
+curl -fsSL https://apiplant.github.io/pacman/apiplant.gpg -o /tmp/apiplant.gpg
+keyid=$(gpg --show-keys --with-colons /tmp/apiplant.gpg | awk -F: '/^pub:/ {print $5; exit}')
+sudo pacman-key --add /tmp/apiplant.gpg
+sudo pacman-key --finger "$keyid" && sudo pacman-key --lsign-key "$keyid"
+printf '\n[apiplant]\nSigLevel = Required DatabaseOptional\nServer = https://apiplant.github.io/pacman/$arch\n' | sudo tee -a /etc/pacman.conf >/dev/null
 sudo pacman -Sy unlimited-svg-rs
 ```
+
+The commands above use CPU inference. On Linux x86_64 with an NVIDIA driver
+and CUDA 12.1 runtime, the apt package is `unlimited-svg-rs-cuda`. The CUDA
+archive is also available on the [GitHub releases](https://github.com/apiplant/unlimited-svg-rs/releases) page.
 
 The CLI downloads the official checkpoint on first use and reuses it on later
 runs. To convert an image or start the local app after installation:
@@ -45,11 +55,8 @@ unlimited-svg input.png --output output.svg
 unlimited-svg serve --host 127.0.0.1 --port 8000
 ```
 
-The CUDA-enabled Linux x86_64 release is also available on the [GitHub
-releases](https://github.com/apiplant/unlimited-svg-rs/releases) page. It
-includes the CUDA 12.1 runtime requirement. Device selection defaults to auto:
-CUDA when compiled and available, then Metal when compiled, then CPU. Weights
-default to BF16.
+Device selection defaults to auto: CUDA when compiled and available, then
+Metal when compiled, then CPU. Weights default to BF16.
 
 ## Build from source
 
