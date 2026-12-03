@@ -1,10 +1,12 @@
+import { installMethods } from "./install";
+
 const MODEL = "https://huggingface.co/baidu/Unlimited-SVG";
 
 function Header() {
   return (
     <header class="site-header"><div class="container header-inner">
       <a class="brand" href="/" aria-label="Unlimited-SVG home"><span class="brand-mark">U</span><span>unlimited<span class="accent-text">-svg-rs</span></span></a>
-      <nav class="main-nav" aria-label="Main navigation"><a href="#features">Features</a><a href="#quickstart">Quick start</a><a href="/docs/">Docs</a></nav>
+      <nav class="main-nav" aria-label="Main navigation"><a href="#features">Features</a><a href="#install">Install</a><a href="#quickstart">Quick start</a><a href="/docs/">Docs</a></nav>
       <a class="button button-outline button-small" href={MODEL} target="_blank" rel="noreferrer">Model card <span>↗</span></a>
     </div></header>
   );
@@ -27,7 +29,7 @@ export default function App() {
           <p class="eyebrow"><i /> OPEN MODEL · RUST INFERENCE</p>
           <h1>From pixels<br />to <span>paths.</span></h1>
           <p class="hero-lede">Run Baidu Unlimited-SVG with Candle. Turn an image into editable vector artwork from a Rust CLI, library, or local HTTP server.</p>
-          <div class="hero-actions"><a class="button button-primary" href="/docs/">Read the docs <span>→</span></a><a class="button button-quiet" href="#quickstart">Get started <span>↓</span></a></div>
+          <div class="hero-actions"><a class="button button-primary" href="#install">Install <span>↓</span></a><a class="button button-quiet" href="/docs/">Read the docs <span>→</span></a></div>
           <div class="hero-meta"><span>✓ Candle 0.11</span><span>✓ CUDA · Metal · CPU</span><span>✓ No Python at runtime</span></div>
         </div>
         <div class="hero-visual">
@@ -50,16 +52,18 @@ export default function App() {
         </div>
       </section>
 
+      <section class="container install-section" id="install">
+        <div class="install-heading"><p class="eyebrow">INSTALL</p><h2>Choose your package manager.</h2><p>The CPU build is the default. Add the signed ApiPlant repository once for apt or pacman; the model downloads on first use.</p></div>
+        <div class="install-grid">{installMethods.map(method => <article class="install-card"><header><h3>{method.label}</h3><span>{method.platform}</span></header><pre><code>{method.code}</code></pre></article>)}</div>
+        <p class="install-note">Linux x86_64 NVIDIA users can install <code>unlimited-svg-rs-cuda</code> with apt, or use the <a href="https://github.com/apiplant/unlimited-svg-rs/releases">CUDA release archive</a>. See <a href="/docs/#install">device and runtime details</a>.</p>
+      </section>
+
       <section class="quickstart" id="quickstart"><div class="container quickstart-grid">
-        <div><p class="eyebrow">GET STARTED</p><h2>Run it where<br /><span>your images live.</span></h2><p class="section-copy">The first run downloads the official checkpoint into your user cache. Later runs reuse it.</p><a class="text-link" href="/docs/#install">Installation and device setup <b>→</b></a></div>
+        <div><p class="eyebrow">QUICK START</p><h2>Run it where<br /><span>your images live.</span></h2><p class="section-copy">The first run downloads the official checkpoint into your user cache. Later runs reuse it.</p><a class="text-link" href="/docs/#cli">CLI and server commands <b>→</b></a></div>
         <div class="terminal">
           <div class="terminal-head"><span class="window-dots"><i /><i /><i /></span><span>TERMINAL</span><span class="terminal-tag">BASH</span></div>
-          <pre><code><span class="comment"># Install with Homebrew (see the docs for apt and pacman)</span>
-brew tap apiplant/tap
-brew install apiplant/tap/unlimited-svg-rs
-
-<span class="comment"># Convert an image</span>
-unlimited-svg image.png --output image.svg</code></pre>
+          <pre><code>unlimited-svg image.png --output image.svg
+unlimited-svg serve --host 127.0.0.1 --port 8000</code></pre>
           <div class="terminal-foot"><span><i /> READY</span><a href="/docs/#server">Server docs ↗</a></div>
         </div>
       </div></section>
