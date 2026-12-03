@@ -32,12 +32,12 @@ echo 'deb [signed-by=/usr/share/keyrings/apiplant.gpg] https://apt.apiplant.com 
 sudo apt update
 sudo apt install unlimited-svg-rs</code></pre>
         <p>On Arch Linux, add the signed pacman repository and install:</p>
-        <pre><code>curl -fsSL https://apiplant.github.io/pacman/apiplant.gpg -o /tmp/apiplant.gpg
+        <pre><code>{`curl -fsSL https://apiplant.github.io/pacman/apiplant.gpg -o /tmp/apiplant.gpg
 keyid=$(gpg --show-keys --with-colons /tmp/apiplant.gpg | awk -F: '/^pub:/ {print $5; exit}')
 sudo pacman-key --add /tmp/apiplant.gpg
-sudo pacman-key --finger "$keyid" &amp;&amp; sudo pacman-key --lsign-key "$keyid"
-printf '\n[apiplant]\nSigLevel = Required DatabaseOptional\nServer = https://apiplant.github.io/pacman/$arch\n' | sudo tee -a /etc/pacman.conf &gt;/dev/null
-sudo pacman -Sy unlimited-svg-rs</code></pre>
+sudo pacman-key --finger "$keyid" && sudo pacman-key --lsign-key "$keyid"
+printf '\\n[apiplant]\\nSigLevel = Required DatabaseOptional\\nServer = https://apiplant.github.io/pacman/$arch\\n' | sudo tee -a /etc/pacman.conf >/dev/null
+sudo pacman -Sy unlimited-svg-rs`}</code></pre>
         <p>These package-manager commands install CPU builds. On Linux x86_64, Debian and Ubuntu users with a compatible NVIDIA driver and CUDA 12.1 runtime can install <code>unlimited-svg-rs-cuda</code> instead. The CUDA archive is also available on the <a href="https://github.com/apiplant/unlimited-svg-rs/releases">GitHub releases</a> page.</p>
         <p>Convert an image or start the local app:</p>
         <pre><code>unlimited-svg image.png --output image.svg
